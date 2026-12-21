@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run host regression tests
+        run: tests/run_host_tests.sh
+
+  examples:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Nano
+            core: arduino:avr
+            fqbn: arduino:avr:nano
+            additional_url: ""
+          - name: Nano Every
+            core: arduino:megaavr
+            fqbn: arduino:megaavr:nona4809
+            additional_url: ""
+          - name: Pico
+            core: rp2040:rp2040
+            fqbn: rp2040:rp2040:rpipico
+            additional_url: https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
+          - name: ESP32
+            core: esp32:esp32
+            fqbn: esp32:esp32:esp32
+            additional_url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          - name: UNO R4 Minima
+            core: arduino:renesas_uno
+            fqbn: arduino:renesas_uno:minima
+            additional_url: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: kururin-ittyan/Wirestream
+          path: dependencies/Wirestream
+      - uses: arduino/setup-arduino-cli@v2
+      - uses: actions/cache@v4
+        with:
+          path: ~/.arduino15
+          key: arduino-cores-${{ runner.os }}-${{ matrix.core }}-${{ hashFiles('.github/workflows/ci.yml') }}
+      - name: Install board core and Servo library
+        env:
+          CORE: ${{ matrix.core }}
+          ADDITIONAL_URL: ${{ matrix.additional_url }}
+        run: |
+          if [ -n "$ADDITIONAL_URL" ]; then
+            arduino-cli core update-index --additional-urls "$ADDITIONAL_URL"
+            arduino-cli core install "$CORE" --additional-urls "$ADDITIONAL_URL"
+          else
+            arduino-cli core update-index
+            arduino-cli core install "$CORE"
+          fi
+          arduino-cli lib install Servo
+      - name: Compile examples
+        env:
+          FQBN: ${{ matrix.fqbn }}
+          BOARD_NAME: ${{ matrix.name }}
+        run: |
+          compile_log="$RUNNER_TEMP/arduino-compile-${BOARD_NAME// /_}.log"
+          : > "$compile_log"
+          for sketch in "$GITHUB_WORKSPACE"/examples/*; do
+            [ -d "$sketch" ] || continue
+            # ESP32 does not provide the standard Servo.h used by this one example.
+            if [ "$BOARD_NAME" = "ESP32" ] && [ "$(basename "$sketch")" = "Basic_ArduinoServo" ]; then
+              continue
+            fi
+            arduino-cli compile \
+              --fqbn "$FQBN" \
+              --library "$GITHUB_WORKSPACE" \
+              --library "$GITHUB_WORKSPACE/dependencies/Wirestream" \
+              "$sketch" 2>&1 | tee -a "$compile_log"
+          done
+          if [ "$BOARD_NAME" = "Nano" ]; then
+            grep -E 'Sketch uses|Global variables use' "$compile_log" || true
+          fi

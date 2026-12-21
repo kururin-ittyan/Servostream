@@ -1,0 +1,36 @@
+# Changelog
+
+## 1.0.0
+
+- Audited the final implementation, added host size evidence and regression tests, and fixed follow-at-zero speed, exact easing endpoints, reversed-range overflow, and driver-write failure handling/retry.
+- CI now logs and extracts available Nano example flash/SRAM compile summaries, including `Basic_PCA9685`.
+- Updated current documentation and metadata to 1.0.0. Library Manager metadata fields are present, including the Wirestream dependency.
+- Unverified: hardware I2C timing/prescale, servo signal and power; Pico 2 compilation; ESP32 `ArduinoServo`; long-run device `millis()` wraparound; multi-instance behavior; Library Manager installation. Hardware is unverified (実機未確認).
+
+## 0.6.0
+
+- Updated library version and maintainer metadata; added Arduino IDE syntax highlighting keywords and the Servostream license.
+- Added PCA9685 examples for PROGMEM sequence playback with parallel keyframes and completion callback, analog sensor following with a speed limit, and synchronized eased movement.
+- Expanded Japanese and English documentation with installation, API, board/CI coverage, memory estimates, implementation behavior, and hardware verification status.
+- Hardware is unverified (実機未確認).
+
+## 0.5.0
+
+- Fixed empty looping sequence reads, sequence pause/resume gating, and parallel playback. Sequence progression and `onComplete` now wait for pending writes to pass the output throttle, so zero-duration keyframes cannot be silently skipped.
+- Made invalid `motion(ch)` access return a shared idle motion without changing the public reference-returning API.
+- Negative or NaN angle speeds are ignored; oversized positive speeds are saturated before integer conversion.
+- Normalized reversed `ServoConfig` pulse limits, honored `SERVOSTREAM_ENABLE_EASE_QUAD=0`, and prevented duplicate immediate writes.
+- Prevented signed overflow during full-range interpolation and guarded non-finite angles.
+- Added host regression tests and multi-board example compile CI. Hardware is unverified (実機未確認).
+
+## 0.4.0
+
+- Expanded board support to megaAVR, RP2040/RP2350, ESP32, and Renesas RA.
+- Added Wirestream-backed PCA9685 support and compile-time SCL configuration.
+- Hardware is unverified (実機未確認).
+
+## 0.3.0
+
+- Replaced the internal MiniTWI implementation with Wirestream for PCA9685 output.
+- Added compile-time SCL speed selection and single-burst channel writes.
+- Hardware is unverified (実機未確認).

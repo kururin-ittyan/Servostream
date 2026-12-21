@@ -1,0 +1,8 @@
+# Build / IDE artifacts
+*.hex
+*.elf
+*.bin
+*.o
+.vscode/
+.DS_Store
+Thumbs.db
