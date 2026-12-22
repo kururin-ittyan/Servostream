@@ -1,4 +1,4 @@
-# Servostream (v1.0.0)
+# Servostream (v1.1.0)
 
 [English](README.en.md)
 
@@ -117,9 +117,10 @@ servos.update();
 | Raspberry Pi Pico (RP2040) | 1 MHz* | 確認済み |
 | Raspberry Pi Pico 2 (RP2350) | 1 MHz* | 未確認 |
 | ESP32 | 1 MHz* | 確認済み† |
+| XIAO ESP32-S3 (Sense) | 1 MHz* | 確認済み† |
 | Arduino UNO R4 Minima (Renesas RA) | 400 kHz | 確認済み |
 
-`*` 1 MHz は Wirestream 1.3.0 以降の対応環境で利用できます。`†` ESP32 の CI は `Basic_ArduinoServo` を除外し、PCA9685 経路をコンパイルします。Classic AVR と UNO R4 Minima の上限は 400 kHz です。表の CI 確認はコンパイルのみで、実機動作を確認したものではありません。ボードコアと Wirestream の対応バージョンも必要です。
+`*` 1 MHz は Wirestream 1.3.0 以降の対応環境で利用できます。`†` ESP32 / XIAO ESP32-S3 の CI は ESP32Servo を使って `Basic_ArduinoServo` を含む全 example をコンパイルします。XIAO ESP32-S3 Sense では PCA9685 の SDA=D4 (GPIO5)、SCL=D5 (GPIO6) です。カメラ/マイクピンはサーボ出力に使わないでください。Classic AVR と UNO R4 Minima の上限は 400 kHz です。表の CI 確認はコンパイルのみで、実機動作を確認したものではありません。ボードコアと Wirestream の対応バージョンも必要です。
 
 ## SRAM 使用量の目安
 
@@ -134,7 +135,7 @@ host tests は `static_assert` と `sizeof` 出力で host 構造体サイズ（
 
 ## 未確認事項
 
-ハードウェア動作（I2C timing/prescale、サーボ信号・電源）、Pico 2 のコンパイル、ESP32 の `ArduinoServo` 経路、実機での長時間 `millis()` 周回、複数インスタンス動作、Library Manager からのインストールは未確認です（実機未確認）。
+ハードウェア動作（I2C timing/prescale、サーボ信号・電源）、Pico 2 のコンパイル、実機での長時間 `millis()` 周回、複数インスタンス動作、Library Manager からのインストールは未確認です（実機未確認）。
 
 ## 検証、ライセンス、変更履歴
 
