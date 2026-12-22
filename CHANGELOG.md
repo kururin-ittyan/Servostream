@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Added XIAO ESP32-S3 (Sense) support: CI compiles all examples for `esp32:esp32:XIAO_ESP32S3`, and `ArduinoServoDriver` now includes `<ESP32Servo.h>` on ESP32 so the ArduinoServo path works with ESP32Servo (also fixes generic ESP32).
+- Documented XIAO ESP32-S3 Sense PCA9685 wiring (SDA=D4/GPIO5, SCL=D5/GPIO6) and camera/microphone pin caution.
+- Unverified: hardware operation (実機未確認).
+
 ## 1.0.0
 
 - Audited the final implementation, added host size evidence and regression tests, and fixed follow-at-zero speed, exact easing endpoints, reversed-range overflow, and driver-write failure handling/retry.

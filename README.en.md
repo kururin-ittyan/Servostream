@@ -1,4 +1,4 @@
-# Servostream (v1.0.0)
+# Servostream (v1.1.0)
 
 [日本語](README.md)
 
@@ -117,9 +117,10 @@ See the [header](src/ServoStream.h), [PCA9685 example](examples/Basic_PCA9685/Ba
 | Raspberry Pi Pico (RP2040) | 1 MHz* | Verified |
 | Raspberry Pi Pico 2 (RP2350) | 1 MHz* | Not verified |
 | ESP32 | 1 MHz* | Verified† |
+| XIAO ESP32-S3 (Sense) | 1 MHz* | Verified† |
 | Arduino UNO R4 Minima (Renesas RA) | 400 kHz | Verified |
 
-`*` 1 MHz requires a supported platform and Wirestream 1.3.0 or later. `†` ESP32 CI excludes `Basic_ArduinoServo` and compiles the PCA9685 path. Classic AVR and UNO R4 Minima are limited to 400 kHz. CI status here means compile verification only, not hardware testing. Compatible board cores and Wirestream versions are also required.
+`*` 1 MHz requires a supported platform and Wirestream 1.3.0 or later. `†` ESP32 / XIAO ESP32-S3 CI compiles all examples including `Basic_ArduinoServo` via ESP32Servo. On XIAO ESP32-S3 Sense, PCA9685 SDA=D4 (GPIO5) and SCL=D5 (GPIO6); do not use camera/microphone pins as servo outputs. Classic AVR and UNO R4 Minima are limited to 400 kHz. CI status here means compile verification only, not hardware testing. Compatible board cores and Wirestream versions are also required.
 
 ## SRAM usage estimates
 
@@ -134,7 +135,7 @@ Host tests verify the host structure sizes (10/8/8 B) with `static_assert` and p
 
 ## Unverified items
 
-Hardware operation (I2C timing/prescale, servo signal and power), Pico 2 compilation, the ESP32 `ArduinoServo` path, long-run device `millis()` wraparound, multi-instance behavior, and installation through Library Manager remain unverified (実機未確認).
+Hardware operation (I2C timing/prescale, servo signal and power), Pico 2 compilation, long-run device `millis()` wraparound, multi-instance behavior, and installation through Library Manager remain unverified (実機未確認).
 
 ## Verification, license, and changelog
 
