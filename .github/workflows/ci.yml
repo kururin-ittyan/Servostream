@@ -13,7 +13,7 @@ jobs:
   host-tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run host regression tests
         run: tests/run_host_tests.sh
 
@@ -39,18 +39,23 @@ jobs:
             core: esp32:esp32
             fqbn: esp32:esp32:esp32
             additional_url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          - name: XIAO ESP32-S3
+            core: esp32:esp32
+            fqbn: esp32:esp32:XIAO_ESP32S3
+            additional_url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
           - name: UNO R4 Minima
             core: arduino:renesas_uno
             fqbn: arduino:renesas_uno:minima
             additional_url: ""
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           repository: kururin-ittyan/Wirestream
           path: dependencies/Wirestream
       - uses: arduino/setup-arduino-cli@v2
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
+        if: matrix.core != 'esp32:esp32'
         with:
           path: ~/.arduino15
           key: arduino-cores-${{ runner.os }}-${{ matrix.core }}-${{ hashFiles('.github/workflows/ci.yml') }}
@@ -66,7 +71,11 @@ jobs:
             arduino-cli core update-index
             arduino-cli core install "$CORE"
           fi
-          arduino-cli lib install Servo
+          if [ "$CORE" = "esp32:esp32" ]; then
+            arduino-cli lib install ESP32Servo
+          else
+            arduino-cli lib install Servo
+          fi
       - name: Compile examples
         env:
           FQBN: ${{ matrix.fqbn }}
@@ -76,10 +85,6 @@ jobs:
           : > "$compile_log"
           for sketch in "$GITHUB_WORKSPACE"/examples/*; do
             [ -d "$sketch" ] || continue
-            # ESP32 does not provide the standard Servo.h used by this one example.
-            if [ "$BOARD_NAME" = "ESP32" ] && [ "$(basename "$sketch")" = "Basic_ArduinoServo" ]; then
-              continue
-            fi
             arduino-cli compile \
               --fqbn "$FQBN" \
               --library "$GITHUB_WORKSPACE" \
