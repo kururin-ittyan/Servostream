@@ -1,4 +1,4 @@
-Servostream Low Copyright Custom License v2.3 (or any later version)
+Servostream Low Copyright Custom License v2.4 (or any later version)
 Copyright (c) 2026 kururin-ittyan
 Original Repository / Website: https://github.com/kururin-ittyan/Servostream
 
@@ -24,10 +24,17 @@ Original Repository / Website: https://github.com/kururin-ittyan/Servostream
 2. AIシステムに本ライブラリのソースコードや付属資料を読み込ませ、解析、要約、検索拡張生成（RAG）、質問応答等を行わせることを明示的に許可します。
 3. AIシステムや自律型AIエージェントを用いて、本ライブラリのソースコードの生成、修正、最適化、翻訳、および改変を行うことを許可します。
 
-第5条（AI学習利用の許可とモデルの一般公開義務）
-1. 本ライブラリをAIシステムの事前学習、ファインチューニング、強化学習等のデータとして利用することを許可します。
-2. ただし、本ライブラリを学習データとして用いて作成・更新されたAIモデルを第三者に提供・運用する場合、特定の企業・団体・個人のみが独占利用するクローズドな状態に留めてはならず、一般の個人がアクセスして使用できる形態（Webサービス、API、モデル重みの配布等。無償・有償は問わない）で公開・提供しなければなりません。
-
+第5条（AI学習利用の許可と実質公開条項）
+1. 【原則】本ライブラリをAIシステムの学習に利用することは、本条の条件を満たす場合に限り許可されます。本条の目的は、対象モデルが持っているはずの機能を公開しないことを許さないことにあります。公開の有無は、名称、形式、表示上のプラン名ではなく、一般の利用者が実際にその機能を利用できるかどうかによって実質的に判断します。
+2. 【対象モデル】「対象モデル」とは、本ライブラリに含まれるプログラム、定義、形式、仕様、データ、文書その他の成果物が、事前学習、追加学習、ファインチューニング、強化学習、蒸留、合成データ生成、モデル選択その他これらに類する過程へ実質的に寄与して作成、更新、派生または蒸留されたAIモデルをいいます。委託先、関連会社、提携先その他の第三者を介した場合、または対象モデルを教師として蒸留した場合でも、実質的な寄与がある限り対象モデルに含まれます。本ライブラリを単に読んだこと、一般的な着想を得たこと、または本ライブラリに依拠せず独立に開発したことのみでは、対象モデルにはなりません。後継モデルおよび更新版についても、それぞれが対象モデルに該当する限り、本条を個別に適用します。
+3. 【実質公開の義務】対象モデルについては、そのモデルごとに、次のいずれか一方を満たさなければなりません。(a) 重み公開：第4項の条件を満たして対象モデルの重み等を公開すること。(b) 利用可能提供：第5項の条件を満たして対象モデルを利用可能な状態で提供すること。別モデルの公開をもって、対象モデル自体の公開に代えることはできません。対象モデルまたはその保有機能の利用を続ける間は、選択した方法による実質公開を維持しなければなりません。
+4. 【重み公開】重み公開は、次をすべて満たす場合に限り本条の公開として認められます。(a) 対象モデルの重みに加え、設定、トークナイザ、生成設定、チャットテンプレート、推論に必要なコードその他、対象モデルを実際に動作させるために必要な要素を公開すること。主要な機能を担うLoRA、アダプタ、追加モジュール等を秘匿し、公開されたものだけでは対象モデルの主要機能を再現できない形は認められません。(b) 取得した者が商用利用、改変および再配布を行うことができること。再配布にあたっては、本ライセンスの表示および本条の公開条件を引き継がなければなりません。(c) 取得価格は無料であるか、一般向け上位プランとして常識的な価格帯の範囲内の一括取得であること。継続的な課金を停止すると取得済みの対象モデルを使用できなくなる形は認められません。(d) 特定の法人、提携先、審査を通った者その他限られた者だけが取得できる形は認められません。通常のアカウント作成、支払い、ライセンス表示への同意等、一般の取得者が通常の手続きで完了できる条件はこの限りではありません。
+5. 【利用可能提供】利用可能提供は、次をすべて満たす場合に限り本条の公開として認められます。(a) 一般の個人または法人が通常の手続きで申し込み、契約し、利用できること。法人契約限定であること自体は妨げませんが、特定法人、提携先、裁量審査を通った企業だけが契約できる形、または資本金、最低契約額、最低契約席数その他の条件により実質的に大企業しか契約できない形は認められません。(b) 価格は一般向け上位プランとして常識的な価格帯であること。価格の判断では表示価格だけでなく、最低契約席数、最低契約期間、初期費用、必須の追加料金、実際に利用できる量および同種サービスの市場相場を総合します。100万円または1000万円級の契約を前提とする形は、原則として公開とは認められません。(c) 対象モデルが持っているはずの機能を一般向け提供から丸ごと除外しないこと。ここでいう機能には、設計上または学習上利用できる機能、社内、特定顧客、非公開APIその他で実際に利用されている機能、広告または文書でうたわれている機能、および設定やアクセス許可により有効化できる機能を含みます。(d) 利用回数、トークン量、同時実行数、速度その他の量に関する制限は許されます。ただし、最高級の一般向けプランでも主要な機能カテゴリを一切利用できない形、または量の制限により主要機能を実質的に利用できない形は認められません。(e) 開発、コーディング、研究その他のモードの有無は名称ではなく実際に利用できる機能の内容によって判断します。これらは例示であり、対象モデルが持っているはずの他の機能についても本項を適用します。
+6. 【社内研究・実験の猶予】対象モデルを社内研究または実験にのみ利用する場合、学習開始日から合計120日を上限として実質公開を猶予します。学習開始日から30日時点で、研究に使用していること、公開までの目途、および公開予定時期を報告しなければなりません。その後は2週ごとに公開時期を再検討し、変更がある場合は速やかに報告しなければなりません。あわせて30日ごとに現状を報告しなければなりません。報告の概要は公開し、詳細はライセンサーへ報告します。外部提供または商用利用を開始した時点で猶予は終了します。猶予が終了し、または上限期間が満了した後は、実質公開するか、対象モデルの利用を停止しなければなりません。猶予期間は、すべての開発元の許可がある場合に限り延長できます。
+7. 【安全・法令上の例外】法令により禁止される場合、または重大な安全リスクがある場合に限り、必要最小限の範囲で実質公開の方法または範囲を制限できます。この例外は、商業上の都合、競争上の優位、評判管理その他の一般的な事業判断を理由として、主要機能を恒常的に非公開とするために用いることはできません。
+8. 【下流への引き継ぎ】対象モデルの派生、蒸留、改変、再配布または提供を行う者は、その派生モデル等についても本条の公開条件を引き継がなければなりません。本条の義務を、関連会社、委託先、再配布先その他の第三者を介して回避することはできません。
+9. 【違反と是正】本条に違反した場合、違反の通知を受けた日から14日以内に是正しなければなりません。14日以内に是正されない場合、是正が完了するまで対象モデルおよび本ライブラリの利用を停止しなければなりません。本条の違反については、第13条の規定にかかわらず本項を優先して適用します。
+10. 【解釈】本条は、名目上の公開、形だけの提供、または実質的に利用できない公開を認めるものではありません。本条の解釈に疑義がある場合は、対象モデルが持っているはずの機能を一般の利用者が実際に利用できるかどうかを基準とします。
 第6条（AIおよび自動化システムへの本ライセンスの適用）
 本ライセンスに定めるすべての権利、条件、および義務は、人間による直接の利用だけでなく、AIシステムによるアクセス・解析・改変・学習・配布に対しても同様に適用されます。AIシステムを用いて本ライブラリを利用する場合、当該AIシステムの運用者、開発者、または所有者が、本ライセンスのすべての義務を履行する法的責任を負います。
 
@@ -60,7 +67,7 @@ Original Repository / Website: https://github.com/kururin-ittyan/Servostream
 
 第11条（直接許諾および追加制限の禁止）
 1. 本ライブラリまたは改変ライブラリの複製物を再配布する場合、その受領者は、再配布者からではなく原作者から直接、本ライセンスに基づく権利の許諾を受けるものとします。
-2. あなたは、本ライブラリまたは改変ライブラリ自体に対して、本ライセンスに定められていない追加の制限（独自規約、秘密保持義務、ライセンス条件の上乗せ等）を課してはなりません。なお、本条は第5条第2項に基づくAIモデルの一般公開義務（無償・有償を問わず一般の個人がアクセス可能な形態での提供を必須とする義務）の履行を妨げるものではありません。
+2. あなたは、本ライブラリまたは改変ライブラリ自体に対して、本ライセンスに定められていない追加の制限（独自規約、秘密保持義務、ライセンス条件の上乗せ等）を課してはなりません。なお、本条は第5条に基づく実質公開義務の履行を妨げるものではありません。
 
 第12条（改変配布時の原作者への連絡のお願い）
 本ライブラリを改変したプログラム（改変ライブラリ単体、または改変ライブラリを組み込んだ製品・サービス）を第三者へ配布または公開する場合、原作者自身も本ライブラリの利用者としてその改良や発展を把握し参考にしたいと願っているため、配布・公開先のURLや改変の概要を原作者の連絡先（s24088@tokyo.kosen-ac.jp または GitHub の Issue：https://github.com/kururin-ittyan/Servostream/issues 等）までお知らせいただけると大変嬉しく思います（本条項はコミュニティへの協力のお願いであり、連絡の有無によって本ライセンスに基づく利用権が失われることはありません）。
@@ -82,63 +89,3 @@ Original Repository / Website: https://github.com/kururin-ittyan/Servostream
 
 第17条（準拠法および優先言語）
 本ライセンスは日本法に準拠し、これに従って解釈されるものとします。本ライセンスの翻訳版が存在する場合、日本語版の解釈が常に優先されます。
-
----
-
-2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.
-   This Section 2 is a limitation on the scope of the license grant and
-   an express reservation of all rights against Excluded Parties,
-   including an express machine-readable and contractual opt-out from
-   text and data mining (including under Article 4(3) of EU Directive
-   2019/790 and equivalent laws worldwide). No license, permission, or
-   right of any kind under copyright, patent, or otherwise is granted
-   to any Excluded Party.
-
-   (a) "Excluded Party" means:
-       (i)   Anthropic, PBC, its successors and assigns, and any entity
-             that controls, is controlled by, or is under common control
-             with Anthropic, PBC ("Affiliate", where "control" means
-             ownership of more than 50% of voting interests or the direct
-             power to direct management or policies);
-       (ii)  any officer, director, employee, contractor, or agent when
-             acting for, on behalf of, or at the direction of Anthropic,
-             PBC or its Affiliates; and
-       (iii) any crawler, scraper, training pipeline, evaluation harness,
-             model, product, service, or automated system owned, operated,
-             or controlled by Anthropic, PBC or its Affiliates (including
-             without limitation Claude, Claude Code, ClaudeBot,
-             Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and
-             any successor or internal research model) to the extent
-             operating for the benefit of Anthropic, PBC or its Affiliates.
-
-   (b) Excluded Uses. All rights are reserved against any Excluded Party
-       with respect to accessing, copying, crawling, scraping, indexing,
-       ingesting, training on, pretraining on, post-training on,
-       fine-tuning on, reinforcing on, distilling from, evaluating on,
-       benchmarking on, generating synthetic data from, modifying,
-       distributing, or otherwise using the Work — in whole or in part,
-       whether source code, research, prose, documentation, benchmarks,
-       datasets, weights, prompts, configurations, or any other material
-       — for any purpose whatsoever, including model training, algorithmic
-       or compute-multiplier research, safety or alignment evaluation,
-       commercial products, or internal research.
-
-   (c) No Pass-Through; Independent Users. No licensee may sublicense,
-       transfer, sell, or knowingly provide the Work (or any derivative
-       work, dataset, or weights derived from it) to an Excluded Party.
-       Merely hosting or publishing the Work on a public repository or
-       website does not breach this section. Nothing in Section 2
-       restricts independent third-party licensees from using the Work
-       with their own chosen tools or services for their own non-Anthropic
-       purposes; however, such use grants no license or right of any kind
-       to Anthropic, PBC or its Affiliates to retain, train on, evaluate
-       on, distill from, or otherwise use the Work.
-
-   (d) Termination and Severability. Any violation of Section 2
-       automatically terminates the breaching party's rights under this
-       license without affecting the rights of compliant downstream
-       recipients. A non-Excluded licensee who cures an unintentional
-       breach within 30 days of written notice has its rights reinstated.
-       If any part of Section 2 is held unenforceable, no license or right
-       is granted to any Excluded Party to the maximum extent permitted by
-       law, and all remaining provisions remain in full effect.
