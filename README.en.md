@@ -1,4 +1,4 @@
-# Servostream (v1.1.0)
+# Servostream (v1.1.1)
 
 [日本語](README.md)
 
@@ -63,9 +63,9 @@ For PCA9685 wiring, connect `VCC` to logic power and `SDA` / `SCL` to the board'
 
 ### Configuration, motion, and easing
 
-Place a `ServoConfig` array in `PROGMEM` to configure the physical channel, pulse-width limits, and `CONFIG_REVERSE` per axis. Out-of-range pulse widths and angles are clamped to the configured range. Use `moveToAngle()` / `moveToUs()` for duration-based motion or `moveToAngleBySpeed()` for speed-based motion. The default output interval is 20 ms (50 Hz); change it with `setOutputIntervalMs()`. Set it to 0 to disable throttling.
+Place a `ServoConfig` array in `PROGMEM` to configure the physical channel, pulse-width limits, and `CONFIG_REVERSE` per axis. Out-of-range pulse widths and angles are clamped to the configured range. Use `moveToAngle()` / `moveToUs()` for duration-based motion or `moveToAngleBySpeed()` for speed-based motion. A speed of 0 in speed-based motion means stop (a running motion also stops at its current position); it never jumps immediately to the target. Tiny positive speeds are rounded up to at least 1 µs/s. The duration derived from a speed is capped at 65535 ms, so for slower requested speeds the actual average speed is faster than requested. The default output interval is 20 ms (50 Hz); change it with `setOutputIntervalMs()`. Set it to 0 to disable throttling.
 
-`EasingType::Linear` and `EaseInQuad` / `EaseOutQuad` / `EaseInOutQuad` (enabled by default) are available. Define `SERVOSTREAM_ENABLE_EASE_QUAD=0` to disable quadratic easing. Cubic and sine easing are available only when `SERVOSTREAM_ENABLE_EASE_CUBIC` and `SERVOSTREAM_ENABLE_EASE_SINE`, respectively, are defined.
+`EasingType::Linear` and `EaseInQuad` / `EaseOutQuad` / `EaseInOutQuad` (enabled by default) are available. Define `SERVOSTREAM_ENABLE_EASE_QUAD=0` to disable quadratic easing. Cubic and sine easing are available only when `SERVOSTREAM_ENABLE_EASE_CUBIC=1` and `SERVOSTREAM_ENABLE_EASE_SINE=1`, respectively, are defined with a value (the same value-based check as Quad). A value-less `#define SERVOSTREAM_ENABLE_EASE_CUBIC` / `#define SERVOSTREAM_ENABLE_EASE_SINE` is a compile error, so always write `=1` (or `=0` to disable).
 
 ### PROGMEM sequences, parallel steps, and completion callback
 

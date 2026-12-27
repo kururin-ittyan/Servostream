@@ -1,4 +1,4 @@
-# Servostream (v1.1.0)
+# Servostream (v1.1.1)
 
 [English](README.en.md)
 
@@ -63,9 +63,9 @@ PCA9685 の `VCC` はロジック電源、`SDA` / `SCL` はボードの I2C 端�
 
 ### 設定、移動、イージング
 
-`ServoConfig` 配列を `PROGMEM` に置くと、物理チャンネル、パルス幅範囲、`CONFIG_REVERSE` を軸ごとに設定できます。範囲外のパルス幅と角度は設定範囲内に制限されます。移動は `moveToAngle()` / `moveToUs()` で時間指定、`moveToAngleBySpeed()` で速度指定します。既定の周期は 20 ms（50 Hz）で、`setOutputIntervalMs()` から変更できます。0 を指定するとスロットリングを無効にします。
+`ServoConfig` 配列を `PROGMEM` に置くと、物理チャンネル、パルス幅範囲、`CONFIG_REVERSE` を軸ごとに設定できます。範囲外のパルス幅と角度は設定範囲内に制限されます。移動は `moveToAngle()` / `moveToUs()` で時間指定、`moveToAngleBySpeed()` で速度指定します。速度指定の速度 0 は停止を意味し（実行中の移動も現在位置で止まります）、即時移動にはなりません。極小速度は最低 1 µs/s に丸められます。速度指定の所要時間は最大 65535 ms に丸められるため、それより遅い速度では実際の平均速度が指定値より速くなります。既定の周期は 20 ms（50 Hz）で、`setOutputIntervalMs()` から変更できます。0 を指定するとスロットリングを無効にします。
 
-`EasingType::Linear` と、既定で有効な `EaseInQuad` / `EaseOutQuad` / `EaseInOutQuad` が利用できます。`SERVOSTREAM_ENABLE_EASE_QUAD=0` で2次イージングを無効化できます。Cubic と Sine はそれぞれ `SERVOSTREAM_ENABLE_EASE_CUBIC`、`SERVOSTREAM_ENABLE_EASE_SINE` を定義した場合のみ利用できます。
+`EasingType::Linear` と、既定で有効な `EaseInQuad` / `EaseOutQuad` / `EaseInOutQuad` が利用できます。`SERVOSTREAM_ENABLE_EASE_QUAD=0` で2次イージングを無効化できます。Cubic と Sine はそれぞれ `SERVOSTREAM_ENABLE_EASE_CUBIC=1`、`SERVOSTREAM_ENABLE_EASE_SINE=1` と値付きで定義した場合のみ利用できます（Quad と同じ値判定です）。値なしの `#define SERVOSTREAM_ENABLE_EASE_CUBIC` / `#define SERVOSTREAM_ENABLE_EASE_SINE` はコンパイルエラーになるため、必ず `=1`（無効化は `=0`）を付けてください。
 
 ### PROGMEM シーケンス、並列動作、完了通知
 
