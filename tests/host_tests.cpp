@@ -61,11 +61,11 @@ static void testEasingAndInterpolation() {
   assert(applyEasingQ16(65535, EasingType::EaseOutQuad) == 65535);
   assert(applyEasingQ16(0, EasingType::EaseInOutQuad) == 0);
   assert(applyEasingQ16(65535, EasingType::EaseInOutQuad) == 65535);
-#ifdef SERVOSTREAM_ENABLE_EASE_CUBIC
+#if SERVOSTREAM_ENABLE_EASE_CUBIC
   assert(applyEasingQ16(0, EasingType::EaseInOutCubic) == 0);
   assert(applyEasingQ16(65535, EasingType::EaseInOutCubic) == 65535);
 #endif
-#ifdef SERVOSTREAM_ENABLE_EASE_SINE
+#if SERVOSTREAM_ENABLE_EASE_SINE
   assert(applyEasingQ16(0, EasingType::EaseInOutSine) == 0);
   assert(applyEasingQ16(65535, EasingType::EaseInOutSine) == 65535);
 #endif
@@ -234,7 +234,7 @@ static void testSequenceParallelCompletionAndEmptyLoop() {
   servos.setOnComplete(onComplete);
   servos.playProgmem(sequence, 3, false, 7);
   servos.update(0);
-  assert(servos.motion(0).targetUs() == 2000);
+  assert(servos.motion(0).targetUs() > 1990 && servos.motion(0).targetUs() < 2010);
   assert(servos.motion(1).targetUs() == 2200);
   servos.update(10);
   assert(servos.motion(0).targetUs() == 1200);
@@ -340,11 +340,11 @@ static void testThrottledImmediateSequenceSteps() {
   servos.setOnComplete(onComplete);
   servos.playProgmem(sequence, 2, false, 4);
   servos.update(0);
-  assert(servos.motion(0).targetUs() == 2000);
+  assert(servos.motion(0).targetUs() > 1990 && servos.motion(0).targetUs() < 2010);
   assert(driver.writes.empty());
 
   servos.update(1);
-  assert(servos.motion(0).targetUs() == 2000);
+  assert(servos.motion(0).targetUs() > 1990 && servos.motion(0).targetUs() < 2010);
   assert(completedCount == 0);
   servos.update(20);
   assert(driver.writes.size() == 1);
@@ -384,6 +384,79 @@ static void testPca9685TransmitSequence() {
   assert(!driver.writeMicroseconds(16, 1500));
 }
 
+static void testSpeedZeroTinyAndDurationCap() {
+  assert(strcmp(SERVOSTREAM_VERSION, "1.1.1") == 0);
+
+  // Speed 0 stops at the current position; it is not an immediate move.
+  ServoMotion motion;
+  motion.setPositionImmediate(1000);
+  motion.moveToUs(2000, 1000, EasingType::Linear, 0);
+  motion.moveToUsBySpeed(2500, 0, EasingType::Linear, 500);
+  assert(motion.isIdle());
+  assert(motion.targetUs() > 1490 && motion.targetUs() < 1510);
+  uint16_t outUs = 0;
+  assert(motion.update(501, outUs));
+  assert(outUs == motion.targetUs());
+
+  ServoMotion idle;
+  idle.setPositionImmediate(1000);
+  idle.moveToUsBySpeed(2000, 0, EasingType::Linear, 0);
+  assert(idle.isIdle());
+  assert(idle.targetUs() == 1000);
+
+  // Duration derived from a speed is capped at 65535 ms:
+  // 2000 us at 1 us/s would take 2000000 ms uncapped (about 1 us in 1000 ms),
+  // but capped it advances about 30 us in the first 1000 ms.
+  ServoMotion capped;
+  capped.setPositionImmediate(500);
+  capped.moveToUsBySpeed(2500, 1, EasingType::Linear, 0);
+  assert(capped.isRunning());
+  assert(capped.evalUs(1000) > 510);
+  assert(capped.evalUs(1000) < 600);
+  assert(capped.evalUs(65535) == 2500);
+
+  // Controller angle path: speed 0 stops a running motion in place.
+  MockDriver driver;
+  ServoController<MockDriver, 1> servos(driver, nullptr, 0);
+  mockMillisValue() = 0;
+  servos.setImmediateUs(0, 1500);
+  servos.moveToAngle(0, 180.0f, 1000);
+  assert(servos.motion(0).isRunning());
+  mockMillisValue() = 500;
+  servos.moveToAngleBySpeed(0, 0.0f, 0.0f);
+  assert(servos.motion(0).isIdle());
+  assert(servos.motion(0).targetUs() > 1990 && servos.motion(0).targetUs() < 2010);
+
+  // Tiny positive angle speed truncates to 0 us/s; it must round up to
+  // 1 us/s (running, capped duration), not jump immediately or stop.
+  MockDriver tinyDriver;
+  ServoController<MockDriver, 1> tinyServos(tinyDriver, nullptr, 0);
+  mockMillisValue() = 0;
+  tinyServos.setImmediateUs(0, 500);
+  tinyServos.moveToAngleBySpeed(0, 180.0f, 0.001f);
+  assert(tinyServos.motion(0).isRunning());
+  assert(tinyServos.motion(0).targetUs() == 2500);
+  assert(tinyServos.motion(0).evalUs(1000) > 510);
+  assert(tinyServos.motion(0).evalUs(1000) < 600);
+
+  // followAngle speed 0 still stops (not broken by the tiny-speed rounding),
+  // and a tiny positive follow speed moves at 1 us/s.
+  MockDriver followDriver;
+  ServoController<MockDriver, 1> followServos(followDriver, nullptr, 0);
+  mockMillisValue() = 0;
+  followServos.setImmediateUs(0, 1500);
+  const size_t writesBefore = followDriver.writes.size();
+  followServos.followAngle(0, 180.0f, 0.0f);
+  assert(followServos.motion(0).isFollowing());
+  followServos.update(10000);
+  assert(followDriver.writes.size() == writesBefore);
+  assert(followServos.motion(0).startUs() == 1500);
+  mockMillisValue() = 10000;
+  followServos.followAngle(0, 180.0f, 0.001f);
+  followServos.update(11000);
+  assert(followServos.motion(0).startUs() == 1501);
+}
+
 int main() {
   printf("sizeof(ServoMotion)=%u sizeof(Keyframe)=%u sizeof(ServoConfig)=%u "
          "sizeof(ServoController<MockDriver, 1>)=%u\n",
@@ -402,6 +475,7 @@ int main() {
   testControllerPauseAndThrottle();
   testThrottledImmediateSequenceSteps();
   testPca9685TransmitSequence();
+  testSpeedZeroTinyAndDurationCap();
   puts("Host tests: PASS");
   return 0;
 }

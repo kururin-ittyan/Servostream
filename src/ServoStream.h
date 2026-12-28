@@ -1,7 +1,7 @@
 #pragma once
 #include <Arduino.h>
 
-#define SERVOSTREAM_VERSION "1.0.0"
+#define SERVOSTREAM_VERSION "1.1.1"
 
 // PROGMEM access: ESP32 core ships <pgmspace.h> instead of the AVR path.
 #if defined(ARDUINO_ARCH_ESP32)
@@ -16,10 +16,16 @@
 #ifndef SERVOSTREAM_ENABLE_EASE_QUAD
 #define SERVOSTREAM_ENABLE_EASE_QUAD 1
 #endif
-// #define SERVOSTREAM_ENABLE_EASE_CUBIC
-// #define SERVOSTREAM_ENABLE_EASE_SINE
+#ifndef SERVOSTREAM_ENABLE_EASE_CUBIC
+#define SERVOSTREAM_ENABLE_EASE_CUBIC 0
+#endif
+#ifndef SERVOSTREAM_ENABLE_EASE_SINE
+#define SERVOSTREAM_ENABLE_EASE_SINE 0
+#endif
+// 有効化は値付きで定義すること（例: #define SERVOSTREAM_ENABLE_EASE_CUBIC 1）。
+// 値なし #define は #if 判定でコンパイルエラーになる（1.1.1 で Quad と同じ値判定に統一）。
 
-#ifdef SERVOSTREAM_ENABLE_EASE_SINE
+#if SERVOSTREAM_ENABLE_EASE_SINE
 #include <math.h>
 #endif
 
@@ -44,10 +50,10 @@ enum class EasingType : uint8_t {
   EaseOutQuad,
   EaseInOutQuad,
 #endif
-#ifdef SERVOSTREAM_ENABLE_EASE_CUBIC
+#if SERVOSTREAM_ENABLE_EASE_CUBIC
   EaseInOutCubic,
 #endif
-#ifdef SERVOSTREAM_ENABLE_EASE_SINE
+#if SERVOSTREAM_ENABLE_EASE_SINE
   EaseInOutSine,
 #endif
 };
@@ -95,7 +101,7 @@ inline uint16_t applyEasingQ16(uint16_t t, EasingType type) {
         return (uint16_t)(65535UL - (((inv * inv) >> 16) >> 1));
       }
 #endif
-#ifdef SERVOSTREAM_ENABLE_EASE_CUBIC
+#if SERVOSTREAM_ENABLE_EASE_CUBIC
     case EasingType::EaseInOutCubic:
       if (u < 32768UL) {
         uint32_t x = u << 1;
@@ -107,7 +113,7 @@ inline uint16_t applyEasingQ16(uint16_t t, EasingType type) {
         return (uint16_t)(65535UL - (((y * inv) >> 16) >> 1));
       }
 #endif
-#ifdef SERVOSTREAM_ENABLE_EASE_SINE
+#if SERVOSTREAM_ENABLE_EASE_SINE
     case EasingType::EaseInOutSine: {
       float f = 0.5f * (1.0f - cosf(3.14159265f * ((float)u / 65535.0f)));
       return (uint16_t)(f * 65535.0f);
@@ -150,11 +156,19 @@ public:
     }
   }
 
+  // 速度 0 は「停止」（followUs/followAngle の速度 0 と同じ意味論）。
+  // 即時移動にはならず、実行中の移動も現在位置で止まる。
+  // 所要時間は最大 65535 ms に丸められるため、それより遅い速度指定では
+  // 実際の平均速度は指定値より速くなる。
   void moveToUsBySpeed(uint16_t newTargetUs, uint16_t speedUsPerSec, EasingType easing, uint16_t nowMs) {
+    if (speedUsPerSec == 0) {
+      stop(nowMs);
+      return;
+    }
     uint16_t cur = evalUs(nowMs);
     uint16_t diff = (newTargetUs > cur) ? (newTargetUs - cur) : (cur - newTargetUs);
     uint16_t durMs = 0;
-    if (speedUsPerSec > 0 && diff > 0) {
+    if (diff > 0) {
       uint32_t d = ((uint32_t)diff * 1000UL) / speedUsPerSec;
       durMs = (d > 65535UL) ? 65535U : (uint16_t)d;
     }
@@ -539,11 +553,18 @@ private:
   static bool angleSpeedToUsPerSec(const ServoConfig& cfg, float degPerSec,
                                    uint16_t& speedUsPerSec) {
     if (!(degPerSec >= 0.0f)) return false;
+    if (degPerSec == 0.0f) {
+      // 速度 0 は停止としてそのまま通す（followAngle の停止を壊さない）。
+      speedUsPerSec = 0;
+      return true;
+    }
     float speed = (degPerSec / 180.0f) * (float)(cfg.maxUs - cfg.minUs);
     if (!(speed < 65535.0f)) {
       speedUsPerSec = 65535;
     } else {
       speedUsPerSec = (uint16_t)speed;
+      // 極小速度が整数化で 0 us/s になると即時移動/停止に化けるため最低 1 us/s に丸める。
+      if (speedUsPerSec == 0) speedUsPerSec = 1;
     }
     return true;
   }
